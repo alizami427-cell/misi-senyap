@@ -841,16 +841,16 @@ export function evaluateScene(t, voiceEnv = 0) {
   } else if (t < 56.10) {
     // S18: WARM TWIST! Medium close-up Ibu smiling warmly & raising BOTH EGG + SAWI cleanly inside frame!
     const u = ss(seg(t, 51.75, 55.60));
-    camPos = [-0.62, 1.34, lerp(2.22, 2.02, u)];
+    camPos = [-0.72, 1.34, lerp(2.40, 2.24, u)];
     camLook = [-0.74, 1.16, 0.12];
     focus = Math.hypot(camPos[0] - (-0.74), camPos[2] - 0.12);
-    aper = 7.6;
+    aper = 7.4;
   } else {
     // S19: SIGNATURE ECHO ENDING! Snappy punch-in echoing S01 with clean headroom for MISI DI-UPGRADE pill!
     const u = eo(seg(t, 56.10, 56.42));
-    camPos = [-0.14, 1.40, lerp(2.42, 1.98, u)];
-    camLook = [-0.22, 1.18, 0.26];
-    focus = lerp(2.16, 1.72, u);
+    camPos = [-0.14, 1.40, lerp(2.50, 2.16, u)];
+    camLook = [-0.22, 1.16, 0.26];
+    focus = lerp(2.24, 1.90, u);
     aper = 8.4;
   }
 

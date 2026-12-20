@@ -59,9 +59,9 @@ export const POP_CAPTIONS = [
   { t0: 28.46, t1: 29.58, speaker: 'NADI', text: 'Pake tutup panci ini ya?', hi: 'tutup panci' },
   { t0: 29.66, t1: 30.42, speaker: 'NADI', text: 'Aman, Kak!', hi: 'Aman,' },
 
-  // L11 BIMA (30.62 - 31.74)
+  // L11 BIMA (30.62 - 31.74) — ends cleanly right before PRANG!! impact at 31.78
   { t0: 30.58, t1: 31.38, speaker: 'BIMA', text: 'Eh, jangan di pinggir—', hi: 'pinggir—' },
-  { t0: 31.44, t1: 32.16, speaker: 'BIMA', text: 'AWAS!', hi: 'AWAS!', punch: true },
+  { t0: 31.42, t1: 31.76, speaker: 'BIMA', text: 'AWAS!', hi: 'AWAS!', punch: true },
 
   // L12 NADI (34.10 - 34.74) — right after PRANG + Silent Beat #1 + CETEK!
   { t0: 34.04, t1: 35.15, speaker: 'NADI', text: 'Mati kita...', hi: 'Mati' },
@@ -185,11 +185,11 @@ export function evaluateScene(t, voiceEnv = 0) {
   const talkNadi = spk === 'NADI' ? voiceEnv : 0;
   const talkIbu  = spk === 'IBU'  ? voiceEnv : 0;
 
-  // Lights snap ON instantaneously at CETEK (t = 32.98s)
+  // Lights snap ON instantaneously at CETEK (t = 32.98s) with crisp short bloom
   const lightsOn = t >= 32.98 ? 1.0 : 0.0;
   const flash =
-    (t >= 32.98 && t < 33.24) ? (1.0 - eo((t - 32.98) / 0.26)) * 0.95 :
-    (t >= 31.78 && t < 31.96) ? (1.0 - (t - 31.78) / 0.18) * 0.55 : 0.0;
+    (t >= 32.98 && t < 33.14) ? (1.0 - eo((t - 32.98) / 0.16)) * 0.72 :
+    (t >= 31.78 && t < 31.90) ? (1.0 - (t - 31.78) / 0.12) * 0.40 : 0.0;
 
   // Fridge open/close curve (Nadi opens fridge 8.85 -> 12.60)
   const fridgeOpen =
@@ -202,34 +202,31 @@ export function evaluateScene(t, voiceEnv = 0) {
   const stoveOn = t < 24.48 ? 0 : eo(seg(t, 24.48, 24.75));
   const steam = t < 24.90 ? 0 : eo(seg(t, 24.90, 26.20));
 
-  // Pot lid trajectory: resting on counter back -> Nadi picks up (28.1-29.5) -> counter edge wobble (29.5-31.1) -> tumbles -> PRANG floor (31.78+)
-  let lid = { visible: true, pos: [0.58, 0.92, -1.32], rot: [0, 0, 0] };
+  // Pot lid trajectory: resting on counter -> Nadi sets near front edge (28.05-29.45) -> wobbles visibly right between them (29.45-31.02) -> tumbles visibly in foreground -> PRANG floor (31.78+)
+  let lid = { visible: true, pos: [0.56, 0.925, -1.25], rot: [0, 0, 0] };
   if (t >= 28.05 && t < 29.45) {
-    // Nadi lifting & setting the lid toward the front edge of the counter
     const u = ss(seg(t, 28.05, 29.45));
     const arc = Math.sin(u * Math.PI) * 0.26;
-    lid.pos = [lerp(0.58, 0.66, u), lerp(0.92, 0.925, u) + arc, lerp(-1.32, -0.84, u)];
+    lid.pos = [lerp(0.56, 0.14, u), lerp(0.925, 0.925, u) + arc, lerp(-1.25, -0.82, u)];
     lid.rot = [Math.sin(u * Math.PI) * 0.35, u * 0.6, Math.sin(u * Math.PI) * -0.25];
-  } else if (t >= 29.45 && t < 31.12) {
-    // Precariously perched on front edge, wobbling faster and faster!
-    const u = seg(t, 29.45, 31.12);
-    const wob = Math.sin(u * u * 34.0) * (0.04 + u * 0.26);
-    lid.pos = [0.66 + u * 0.04, 0.925 + Math.abs(wob) * 0.05, -0.84 + u * 0.06];
-    lid.rot = [0.10 + u * 0.45 + wob, 0.6 + u * 0.4, wob * 0.8];
-  } else if (t >= 31.12 && t < 31.78) {
-    // Tipping & plummeting off the counter toward tile floor!
-    const u = seg(t, 31.12, 31.78);
-    const fallY = 0.925 - 0.895 * (u * u);
-    lid.pos = [lerp(0.70, 0.76, u), fallY, lerp(-0.78, -0.45, u)];
-    lid.rot = [0.55 + u * 4.8, 1.0 + u * 2.2, u * 3.1];
+  } else if (t >= 29.45 && t < 31.02) {
+    const u = seg(t, 29.45, 31.02);
+    const wob = Math.sin(u * u * 34.0) * (0.06 + u * 0.30);
+    lid.pos = [0.14 + u * 0.02, 0.93 + Math.abs(wob) * 0.06, -0.82 + u * 0.10];
+    lid.rot = [0.14 + u * 0.52 + wob, 0.6 + u * 0.5, wob * 0.8];
+  } else if (t >= 31.02 && t < 31.78) {
+    // Tumbles clearly in center-front gap between Bima (-0.42) & Nadi (+0.48) so camera catches the whole fall!
+    const u = seg(t, 31.02, 31.78);
+    const fallY = 0.93 - 0.90 * (u * u);
+    lid.pos = [lerp(0.16, 0.08, u), fallY, lerp(-0.72, 0.18, u)];
+    lid.rot = [0.66 + u * 5.2, 1.1 + u * 2.4, u * 3.4];
   } else if (t >= 31.78) {
-    // PRANG!! Bounces twice on the ceramic floor, then settles with resonant shimmy
     const dt = t - 31.78;
     const bounce =
-      dt < 0.22 ? Math.sin((dt / 0.22) * Math.PI) * 0.16 :
-      dt < 0.38 ? Math.sin(((dt - 0.22) / 0.16) * Math.PI) * 0.055 : 0;
+      dt < 0.22 ? Math.sin((dt / 0.22) * Math.PI) * 0.17 :
+      dt < 0.38 ? Math.sin(((dt - 0.22) / 0.16) * Math.PI) * 0.06 : 0;
     const wobble = dt < 0.55 ? Math.sin(dt * 42) * Math.exp(-dt * 5.0) * 0.24 : 0;
-    lid.pos = [0.76 + clamp(dt * 0.18, 0, 0.09), 0.025 + bounce, -0.45 + clamp(dt * 0.22, 0, 0.14)];
+    lid.pos = [0.08 + clamp(dt * 0.12, 0, 0.06), 0.028 + bounce, 0.18 + clamp(dt * 0.25, 0, 0.18)];
     lid.rot = [Math.PI + wobble, 3.2, wobble * 0.7];
   }
 
@@ -275,7 +272,7 @@ export function evaluateScene(t, voiceEnv = 0) {
     lookX: 0, lookY: 0, dread: 0, blush: 0, sparkle: false,
   };
 
-  // Ibu hidden in dark hallway until light snap reveal!
+  // Ibu hidden in dark hallway until light snap reveal! (Arms folded neatly inward across chest)
   const ibu = {
     pos: [-2.18, 0, -2.55],
     rotY: 0.42,
@@ -284,8 +281,8 @@ export function evaluateScene(t, voiceEnv = 0) {
     scalePulse: speakPulse('IBU'),
     torsoX: 0, torsoY: 0, torsoZ: 0,
     headX: 0, headY: 0, headZ: 0,
-    armLX: -0.68, armLY: 0.52, armLZ: -0.18, // arms calmly crossed!
-    armRX: -0.68, armRY: -0.52, armRZ: 0.18,
+    armLX: -0.76, armLY: 0.0, armLZ: -0.40, // neatly folded inward!
+    armRX: -0.76, armRY: 0.0, armRZ: 0.40,
     expr: 'stern',
     talk: talkIbu,
     blink: isBlinking(t, 0.9, false),
@@ -434,71 +431,74 @@ export function evaluateScene(t, voiceEnv = 0) {
     nadi.expr = 'pout';
     propsVis.nadiPackL = true;
   } else if (t < 28.15) {
-    // S09 STOVE RELIEF TWO-SHOT: warm blue-orange flame & steam rising! Proud smirks!
-    bima.pos = [-0.32, 0, -0.18];
-    bima.rotY = 0.26;
-    bima.armRX = -0.92; bima.armRY = -0.18; bima.armRZ = -0.15; // stirring/holding ladle proudly
-    bima.armLX = -0.25; bima.armLZ = 0.32; // proud hand on hip
+    // S09 STOVE RELIEF TWO-SHOT: Bima & Nadi frame the steaming aluminum pot + blue flame between them!
+    bima.pos = [-0.46, 0, -0.14];
+    bima.rotY = 0.28;
+    bima.armRX = -0.88; bima.armRY = -0.12; bima.armRZ = -0.05;
+    bima.armLX = -0.22; bima.armLZ = 0.28;
     bima.expr = t > 26.8 ? 'proud' : 'smug';
     propsVis.bimaLadle = true;
 
-    nadi.pos = [0.42, 0, -0.18];
+    nadi.pos = [0.48, 0, -0.14];
     nadi.rotY = -0.28;
-    nadi.armLX = -0.42; nadi.armLZ = 0.22;
-    nadi.armRX = -0.65; nadi.armRZ = -0.25;
+    nadi.armLX = -0.38; nadi.armLZ = 0.20;
+    nadi.armRX = -0.58; nadi.armRZ = -0.22;
     nadi.expr = 'excited';
   } else if (t < 30.52) {
     // S10 NADI SETS POT LID ON PRECARIOUS EDGE: "Pake tutup panci ini ya? Aman, Kak!"
-    bima.pos = [-0.36, 0, -0.18];
-    bima.rotY = 0.45;
+    bima.pos = [-0.46, 0, -0.14];
+    bima.rotY = 0.42;
     bima.expr = t > 29.95 ? 'panic' : 'proud';
     bima.lookX = 0.4;
     propsVis.bimaLadle = true;
 
-    nadi.pos = [0.44, 0, -0.20];
+    nadi.pos = [0.46, 0, -0.18];
     nadi.rotY = -0.22;
     const reach = 1.0 - ss(seg(t, 29.2, 29.8));
-    nadi.armRX = -0.95 * reach - 0.35 * (1 - reach);
-    nadi.armRZ = -0.24;
-    nadi.armLX = -0.45; nadi.armLZ = 0.22;
+    nadi.armLX = -0.95 * reach - 0.35 * (1 - reach);
+    nadi.armLZ = 0.22;
+    nadi.armRX = -0.40; nadi.armRZ = -0.20;
     nadi.expr = t > 30.15 ? 'guilty' : 'excited';
   } else if (t < 31.78) {
-    // S11 DISASTER LUNGE: "Eh, jangan di pinggir— AWAS!"
+    // S11 DISASTER LUNGE: Wide separation (ZERO clipping!) — both reach wildly toward the tumbling lid in center!
     const lunge = eo(seg(t, 30.65, 31.55));
-    bima.pos = [lerp(-0.34, 0.18, lunge), 0, lerp(-0.18, -0.12, lunge)];
-    bima.rotY = 0.65;
-    bima.torsoX = 0.34 * lunge;
-    bima.armRX = -1.68; bima.armRZ = -0.25;
-    bima.armLX = -1.45; bima.armLZ = 0.30;
+    bima.pos = [lerp(-0.46, -0.34, lunge), 0, lerp(-0.14, 0.04, lunge)];
+    bima.rotY = 0.45;
+    bima.torsoX = 0.28 * lunge;
+    bima.armRX = -1.45; bima.armRZ = 0.10;
+    bima.armLX = -0.85; bima.armLZ = 0.42;
     bima.expr = 'panic';
-    bima.lookX = 0.5;
+    bima.lookX = 0.45;
+    bima.lookY = -0.35;
 
-    nadi.pos = [lerp(0.46, 0.66, lunge), 0, lerp(-0.20, -0.10, lunge)];
-    nadi.rotY = -0.55;
-    nadi.torsoX = 0.28 * lunge;
-    nadi.armLX = -1.55; nadi.armLZ = 0.35;
-    nadi.armRX = -1.45; nadi.armRZ = -0.35;
+    nadi.pos = [lerp(0.46, 0.48, lunge), 0, lerp(-0.18, 0.04, lunge)];
+    nadi.rotY = -0.42;
+    nadi.torsoX = 0.26 * lunge;
+    nadi.armLX = -1.45; nadi.armLZ = -0.10;
+    nadi.armRX = -0.85; nadi.armRZ = -0.42;
     nadi.expr = 'panic';
+    nadi.lookX = -0.45;
+    nadi.lookY = -0.35;
     fx.push({ type: 'shock_lines', who: 'bima', t0: 31.35 });
   } else if (t < 32.98) {
-    // S12 PRANG!! + SILENT BEAT #1 (0.70s DEAD SILENCE!): Both frozen solid in extreme shock!
-    bima.pos = [-0.24, 0, 0.14];
-    bima.rotY = 0.06;
-    bima.bob = 0; // FROZEN SOLID!
-    bima.torsoX = 0.06;
-    bima.armLX = -0.95; bima.armLZ = 0.55;
-    bima.armRX = -0.95; bima.armRZ = -0.55;
+    // S12 PRANG!! + SILENT BEAT #1 (0.70s DEAD SILENCE!): Both frozen solid in extreme shock, zero overlap!
+    bima.pos = [-0.30, 0, 0.14];
+    bima.rotY = 0.05;
+    bima.bob = 0;
+    bima.torsoX = 0.05;
+    bima.armLX = -0.88; bima.armLZ = 0.42;
+    bima.armRX = -0.88; bima.armRZ = -0.38;
     bima.expr = 'shock';
-    bima.dread = 1.0;
+    bima.dread = 0.95;
 
-    nadi.pos = [0.28, 0, 0.14];
-    nadi.rotY = -0.06;
-    nadi.bob = 0; // FROZEN SOLID!
-    nadi.torsoX = 0.06;
-    nadi.armLX = -1.05; nadi.armLZ = 0.52;
-    nadi.armRX = -1.05; nadi.armRZ = -0.52;
+    nadi.pos = [0.34, 0, 0.14];
+    nadi.rotY = -0.05;
+    nadi.bob = 0;
+    nadi.torsoX = 0.05;
+    nadi.armLX = -0.92; nadi.armLZ = 0.38;
+    nadi.armRX = -0.92; nadi.armRZ = -0.42;
     nadi.expr = 'shock';
-    nadi.dread = 1.0;
+    nadi.dread = 0.95;
 
     if (t < 32.32) fx.push({ type: 'prang', who: 'bima', t0: 31.78 });
     if (t >= 32.28) {
@@ -506,26 +506,25 @@ export function evaluateScene(t, voiceEnv = 0) {
       fx.push({ type: 'sweat', who: 'nadi', t0: 32.34 });
     }
   } else if (t < 35.42) {
-    // S13 CETEK!! LIGHTS SNAP ON! Wide kitchen reveal catching them like guilty statues!
-    bima.pos = [-0.28, 0, 0.04];
-    bima.rotY = 0.08;
+    // S13 CETEK!! LIGHTS SNAP ON! Wide kitchen reveal catching them cleanly separated!
+    bima.pos = [-0.38, 0, 0.04];
+    bima.rotY = 0.06;
     bima.bob = 0;
-    bima.armRX = -0.95; bima.armRZ = -0.25; // still awkwardly holding ladle!
-    bima.armLX = -0.75; bima.armLZ = 0.45;
+    bima.armRX = -0.95; bima.armRZ = -0.18;
+    bima.armLX = -0.72; bima.armLZ = 0.38;
     bima.expr = 'shock';
-    bima.dread = 0.85;
+    bima.dread = 0.78;
     propsVis.bimaLadle = true;
 
-    nadi.pos = [0.36, 0, 0.06];
-    nadi.rotY = -0.10;
-    nadi.bob = Math.sin(t * 36) * 0.005; // tiny terrified shiver!
-    nadi.armLX = -0.82; nadi.armLZ = 0.35;
-    nadi.armRX = -0.82; nadi.armRZ = -0.35;
+    nadi.pos = [0.40, 0, 0.06];
+    nadi.rotY = -0.08;
+    nadi.bob = Math.sin(t * 36) * 0.005;
+    nadi.armLX = -0.80; nadi.armLZ = 0.25;
+    nadi.armRX = -0.78; nadi.armRZ = -0.32;
     nadi.expr = t > 34.0 ? 'guilty' : 'shock';
-    nadi.dread = 0.85;
+    nadi.dread = 0.78;
     propsVis.nadiPackL = true;
 
-    // Ibu steps into the lit hallway threshold!
     ibu.pos = [-1.92, 0, -1.25];
     ibu.rotY = 0.65;
     ibu.expr = 'stern';
@@ -604,42 +603,42 @@ export function evaluateScene(t, voiceEnv = 0) {
     ibu.expr = t > 51.35 ? 'warm' : 'stern';
     // Slowly uncrosses arms right as she sighs at 51.40s
     const uncross = ss(seg(t, 51.10, 51.75));
-    ibu.armLX = lerp(-0.68, -0.45, uncross);
-    ibu.armLY = lerp(0.52, 0.12, uncross);
-    ibu.armLZ = lerp(-0.18, 0.16, uncross);
-    ibu.armRX = lerp(-0.68, -0.45, uncross);
-    ibu.armRY = lerp(-0.52, -0.12, uncross);
-    ibu.armRZ = lerp(0.18, -0.16, uncross);
+    ibu.armLX = lerp(-0.76, -0.45, uncross);
+    ibu.armLY = 0.0;
+    ibu.armLZ = lerp(-0.40, -0.12, uncross);
+    ibu.armRX = lerp(-0.76, -0.45, uncross);
+    ibu.armRY = 0.0;
+    ibu.armRZ = lerp(0.40, 0.12, uncross);
 
     // Brothers scrunching their eyes shut bracing for lecture during Silent Beat #2!
-    bima.pos = [-0.14, 0, 0.06];
-    bima.rotY = -0.36;
-    bima.crouch = t > 49.95 ? 0.30 : 0.12;
-    bima.armLX = -1.05; bima.armLZ = 0.25;
-    bima.armRX = -1.05; bima.armRZ = -0.25;
+    bima.pos = [-0.26, 0, 0.06];
+    bima.rotY = -0.34;
+    bima.crouch = t > 49.95 ? 0.28 : 0.12;
+    bima.armLX = -1.02; bima.armLZ = 0.18;
+    bima.armRX = -1.02; bima.armRZ = -0.18;
     bima.expr = t > 49.95 ? 'brace' : 'guilty';
-    bima.dread = t > 49.95 ? 0.70 : 0.35;
+    bima.dread = t > 49.95 ? 0.65 : 0.32;
 
-    nadi.pos = [0.40, 0, 0.06];
-    nadi.rotY = -0.44;
-    nadi.crouch = t > 49.95 ? 0.35 : 0.14;
-    nadi.armLX = -1.08; nadi.armLZ = 0.25;
-    nadi.armRX = -1.08; nadi.armRZ = -0.25;
+    nadi.pos = [0.36, 0, 0.06];
+    nadi.rotY = -0.40;
+    nadi.crouch = t > 49.95 ? 0.32 : 0.14;
+    nadi.armLX = -1.04; nadi.armLZ = 0.18;
+    nadi.armRX = -1.04; nadi.armRZ = -0.18;
     nadi.expr = t > 49.95 ? 'brace' : 'guilty';
-    nadi.dread = t > 49.95 ? 0.70 : 0.35;
+    nadi.dread = t > 49.95 ? 0.65 : 0.32;
 
     if (t > 50.10 && t < 51.45) {
       fx.push({ type: 'sweat', who: 'bima', t0: 50.15 });
       fx.push({ type: 'sweat', who: 'nadi', t0: 50.25 });
     }
   } else if (t < 56.10) {
-    // S18 THE WARM TWIST: Ibu smiles warmly and lifts EGG + SAWI!
+    // S18 THE WARM TWIST: Ibu smiles warmly and lifts EGG + SAWI prominently in center-frame!
     const lift = back(seg(t, 51.80, 52.55), 1.4);
     ibu.pos = [-0.74, 0, 0.12];
-    ibu.rotY = 0.22;
-    ibu.headZ = -0.05;
-    ibu.armRX = lerp(-0.45, -1.25, lift); ibu.armRY = -0.15; ibu.armRZ = -0.26; // raises brown egg!
-    ibu.armLX = lerp(-0.45, -1.22, lift); ibu.armLY = 0.15; ibu.armLZ = 0.28;   // raises green sawi!
+    ibu.rotY = 0.16;
+    ibu.headZ = -0.04;
+    ibu.armRX = lerp(-0.45, -1.22, lift); ibu.armRY = 0.0; ibu.armRZ = 0.22;  // raises brown egg inward into frame!
+    ibu.armLX = lerp(-0.45, -1.20, lift); ibu.armLY = 0.0; ibu.armLZ = -0.20; // raises green sawi inward into frame!
     ibu.expr = 'warm';
     ibu.blush = 0.55;
     propsVis.ibuEgg = true;
@@ -699,162 +698,160 @@ export function evaluateScene(t, voiceEnv = 0) {
   let shake = 0;
 
   if (t < 3.35) {
-    // S01: Tight Hook Close-Up Bima with tense micro push-in
+    // S01: Tight Hook Close-Up Bima with headroom & tense micro push-in
     const u = seg(t, 0, 3.35);
-    camPos = [-0.18, 1.36, lerp(1.92, 1.66, ss(u))];
-    camLook = [-0.24, 1.22, 0.18];
-    focus = lerp(1.74, 1.48, ss(u));
+    camPos = [-0.18, 1.38, lerp(2.12, 1.88, ss(u))];
+    camLook = [-0.24, 1.18, 0.18];
+    focus = lerp(1.94, 1.70, ss(u));
     aper = 8.2;
     shake = t > 2.48 && t < 2.85 ? 0.012 : 0.002;
   } else if (t < 6.45) {
     // S02: Medium Two-Shot Pull-Back reveal
     const u = eo(seg(t, 3.35, 5.20));
-    camPos = [0.02, 1.38, lerp(2.65, 3.12, u)];
+    camPos = [0.02, 1.38, lerp(2.75, 3.22, u)];
     camLook = [0.02, 1.18, 0.05];
-    focus = lerp(2.60, 3.06, u);
+    focus = lerp(2.70, 3.16, u);
     aper = 5.5;
   } else if (t < 9.30) {
     // S03: Crisp Close-Up Bima Shushing
     const u = eo(seg(t, 6.45, 6.72));
-    camPos = [-0.26, 1.36, lerp(2.10, 1.72, u)];
-    camLook = [-0.32, 1.22, 0.14];
-    focus = lerp(1.95, 1.58, u);
+    camPos = [-0.26, 1.38, lerp(2.25, 1.92, u)];
+    camLook = [-0.32, 1.18, 0.14];
+    focus = lerp(2.10, 1.78, u);
     aper = 8.5;
   } else if (t < 12.65) {
     // S04: Medium Close Pan to Nadi + Opening Fridge
     const u = ss(seg(t, 9.30, 10.20));
-    camPos = [lerp(0.85, 1.12, u), 1.32, 1.98];
-    camLook = [lerp(1.45, 1.34, u), 1.16, -0.28];
-    focus = 2.26;
+    camPos = [lerp(0.85, 1.12, u), 1.32, 2.02];
+    camLook = [lerp(1.45, 1.34, u), 1.15, -0.28];
+    focus = 2.30;
     aper = 6.8;
   } else if (t < 16.65) {
-    // S05: NATIVE MOVE #1 — PANIC ZOOM-IN Bima (0.22s snappy ease-out -> tense hold!)
+    // S05: NATIVE MOVE #1 — PANIC ZOOM-IN Bima (full hair headroom + deep bokeh!)
     const u = eo(seg(t, 12.65, 12.88));
-    camPos = [-0.22, 1.36, lerp(2.28, 1.52, u)];
-    camLook = [-0.30, 1.22, 0.22];
-    focus = lerp(2.06, 1.30, u);
-    aper = 9.5; // deep smooth background bokeh!
+    camPos = [-0.22, 1.38, lerp(2.38, 1.78, u)];
+    camLook = [-0.30, 1.18, 0.22];
+    focus = lerp(2.16, 1.56, u);
+    aper = 9.5;
     shake = t < 13.30 ? 0.015 * (1 - seg(t, 12.65, 13.30)) : 0;
   } else if (t < 19.25) {
     // S06: Counter Track onto Nadi tearing wrapper
     const u = ss(seg(t, 16.65, 18.60));
-    camPos = [lerp(0.55, 0.36, u), 1.34, 1.72];
-    camLook = [0.40, 1.16, -0.22];
-    focus = 1.94;
+    camPos = [lerp(0.55, 0.36, u), 1.34, 1.82];
+    camLook = [0.40, 1.15, -0.22];
+    focus = 2.04;
     aper = 7.6;
-    shake = t >= 18.85 ? 0.028 * (1 - seg(t, 18.85, 19.22)) : 0;
+    shake = t >= 18.85 ? 0.025 * (1 - seg(t, 18.85, 19.22)) : 0;
   } else if (t < 22.15) {
     // S07: Whip Close-Up Bima Panic Shout!
     const u = eo(seg(t, 19.25, 19.45));
-    camPos = [-0.24, 1.36, lerp(1.98, 1.56, u)];
-    camLook = [-0.32, 1.23, 0.16];
-    focus = lerp(1.82, 1.40, u);
+    camPos = [-0.24, 1.38, lerp(2.18, 1.82, u)];
+    camLook = [-0.32, 1.18, 0.16];
+    focus = lerp(2.02, 1.66, u);
     aper = 9.0;
-    shake = t < 20.10 ? 0.022 : 0.008;
+    shake = t < 20.10 ? 0.020 : 0.008;
   } else if (t < 24.85) {
     // S08: Medium Close Nadi Pouting
-    camPos = [0.34, 1.30, 1.66];
+    camPos = [0.34, 1.32, 1.76];
     camLook = [0.40, 1.14, -0.14];
-    focus = 1.80;
+    focus = 1.90;
     aper = 8.0;
   } else if (t < 28.15) {
-    // S09: Warm Medium Two-Shot at Stove (pot + rising steam in frame!)
+    // S09: Warm Medium Two-Shot at Stove (pot + glowing blue flame + steam visible between them!)
     const u = ss(seg(t, 24.85, 28.15));
-    camPos = [0.06, 1.40, lerp(2.96, 2.74, u)];
-    camLook = [0.05, 1.18, -0.26];
-    focus = lerp(3.05, 2.86, u);
-    aper = 5.4;
+    camPos = [0.02, 1.40, lerp(3.15, 2.92, u)];
+    camLook = [0.02, 1.16, -0.26];
+    focus = lerp(3.22, 3.00, u);
+    aper = 5.0;
   } else if (t < 30.52) {
-    // S10: Medium Close Nadi + Counter Edge Pot Lid
+    // S10: Medium Close Nadi + Counter Edge Pot Lid wobbling cleanly in frame
     const u = ss(seg(t, 28.15, 30.20));
-    camPos = [0.50, lerp(1.36, 1.24, u), 1.76];
-    camLook = [lerp(0.46, 0.56, u), lerp(1.14, 1.02, u), -0.35];
-    focus = 2.02;
-    aper = 7.0;
+    camPos = [0.32, lerp(1.36, 1.24, u), 2.15];
+    camLook = [lerp(0.36, 0.24, u), lerp(1.14, 1.00, u), -0.45];
+    focus = 2.42;
+    aper = 6.2;
   } else if (t < 31.78) {
-    // S11: Disaster Whip-Tilt following colliding reach & tumbling lid!
-    const u = eo(seg(t, 31.05, 31.75));
-    camPos = [0.42, lerp(1.34, 1.05, u), 2.15];
-    camLook = [lerp(0.48, 0.65, u), lerp(1.12, 0.52, u), -0.35];
-    focus = 2.45;
-    aper = 5.2;
-    shake = 0.020;
+    // S11: Wide-Medium Disaster Whip-Tilt capturing BOTH brothers lunging AND the lid plummeting between them!
+    const u = eo(seg(t, 31.02, 31.76));
+    camPos = [0.06, lerp(1.40, 1.16, u), 2.95];
+    camLook = [0.06, lerp(1.06, 0.56, u), -0.15];
+    focus = 3.05;
+    aper = 4.6;
+    shake = 0.018;
   } else if (t < 32.98) {
     // S12: PRANG!! Impact + SILENT BEAT #1 Extreme Tight Two-Shot Freeze!
     const impact = t < 32.22 ? (1 - seg(t, 31.78, 32.22)) : 0;
-    camPos = [0.02, 1.34, 2.04 - impact * 0.14];
-    camLook = [0.02, 1.20, 0.14];
-    focus = 1.90;
-    aper = 8.6;
-    shake = impact * 0.045;
+    camPos = [0.02, 1.36, 2.52 - impact * 0.14];
+    camLook = [0.02, 1.18, 0.14];
+    focus = 2.38;
+    aper = 8.4;
+    shake = impact * 0.042;
   } else if (t < 35.42) {
     // S13: CETEK!! Wide Bright Kitchen Pull-Back Reveal!
     const u = eo(seg(t, 32.98, 33.48));
-    camPos = [0.02, 1.44, lerp(2.55, 3.45, u)];
-    camLook = [-0.08, 1.12, -0.18];
-    focus = lerp(2.60, 3.55, u);
-    aper = 4.2;
-    shake = t < 33.18 ? 0.022 : 0;
+    camPos = [0.02, 1.44, lerp(2.75, 3.55, u)];
+    camLook = [-0.04, 1.12, -0.18];
+    focus = lerp(2.80, 3.65, u);
+    aper = 4.0;
+    shake = t < 33.16 ? 0.018 : 0;
   } else if (t < 39.32) {
-    // S14: NATIVE MOVE #2 — SPEAKER-TAG FLIP! 0.35s on brothers' head-snap -> whip-pan low-angle to IBU!
+    // S14: NATIVE MOVE #2 — SPEAKER-TAG FLIP! 0.35s head-snap -> authoritative low-angle Ibu in doorway!
     if (t < 35.85) {
-      camPos = [0.02, 1.38, 2.80];
-      camLook = [0.02, 1.20, 0.05];
-      focus = 2.75;
-      aper = 6.0;
+      camPos = [0.02, 1.38, 2.95];
+      camLook = [0.02, 1.18, 0.05];
+      focus = 2.90;
+      aper = 5.8;
       shake = 0.018;
     } else {
       const u = eo(seg(t, 35.85, 36.18));
-      // Authoritative slight low-angle on Ibu in doorway!
-      camPos = [lerp(-0.45, -1.20, u), lerp(1.32, 1.18, u), lerp(2.10, 0.78, u)];
-      camLook = [lerp(-1.10, -1.72, u), 1.22, -0.92];
-      focus = 1.78;
-      aper = 7.8;
+      camPos = [lerp(-0.45, -1.02, u), lerp(1.32, 1.22, u), lerp(2.15, 1.05, u)];
+      camLook = [lerp(-1.10, -1.72, u), 1.18, -0.92];
+      focus = 2.08;
+      aper = 7.4;
     }
   } else if (t < 43.40) {
-    // S15: Slight High-Angle Bima Guilty Stammer (makes him feel small!)
-    camPos = [-0.52, 1.66, 1.72];
-    camLook = [-0.28, 1.20, 0.02];
-    focus = 1.76;
-    aper = 8.4;
+    // S15: Slight High-Angle Bima Guilty Stammer
+    camPos = [-0.52, 1.68, 1.88];
+    camLook = [-0.28, 1.18, 0.02];
+    focus = 1.92;
+    aper = 8.2;
   } else if (t < 46.95) {
     // S16: Medium Close Nadi Panicking & Blurt!
-    const punch = t > 46.22 ? eo(seg(t, 46.22, 46.42)) * 0.24 : 0;
-    camPos = [0.22, 1.38, 1.74 - punch];
-    camLook = [0.36, 1.18, 0.06];
-    focus = 1.68 - punch;
-    aper = 8.4;
-    shake = t > 46.22 && t < 46.60 ? 0.016 : 0;
+    const punch = t > 46.22 ? eo(seg(t, 46.22, 46.42)) * 0.20 : 0;
+    camPos = [0.24, 1.38, 1.92 - punch];
+    camLook = [0.36, 1.16, 0.06];
+    focus = 1.86 - punch;
+    aper = 8.2;
+    shake = t > 46.22 && t < 46.60 ? 0.015 : 0;
   } else if (t < 51.75) {
-    // S17: Ibu stepping into light -> quick Silent Beat #2 cut to brothers bracing at 50.05-51.35!
+    // S17: Ibu stepping into light -> well-framed Silent Beat #2 cut to brothers bracing at 50.05-51.35!
     if (t >= 50.05 && t < 51.35) {
-      // Silent Beat #2: brothers squeezing eyes shut bracing for lecture!
       const u = seg(t, 50.05, 51.35);
-      camPos = [0.14, 1.38, lerp(2.55, 2.38, u)];
-      camLook = [0.14, 1.16, 0.06];
-      focus = lerp(2.49, 2.32, u);
-      aper = 7.2;
+      camPos = [0.05, 1.38, lerp(3.05, 2.86, u)];
+      camLook = [0.05, 1.14, 0.06];
+      focus = lerp(2.99, 2.80, u);
+      aper = 6.8;
     } else {
       const u = ss(seg(t, 47.0, 49.5));
-      camPos = [lerp(-0.48, -0.42, u), 1.32, lerp(1.75, 1.66, u)];
-      camLook = [ibu.pos[0], 1.22, ibu.pos[2]];
+      camPos = [lerp(-0.46, -0.40, u), 1.34, lerp(1.98, 1.88, u)];
+      camLook = [ibu.pos[0], 1.18, ibu.pos[2]];
       focus = Math.hypot(camPos[0] - ibu.pos[0], camPos[2] - ibu.pos[2]);
-      aper = 8.2;
+      aper = 8.0;
     }
   } else if (t < 56.10) {
-    // S18: WARM TWIST! Medium close-up Ibu smiling warmly & raising EGG + SAWI!
+    // S18: WARM TWIST! Medium close-up Ibu smiling warmly & raising BOTH EGG + SAWI cleanly inside frame!
     const u = ss(seg(t, 51.75, 55.60));
-    camPos = [-0.52, 1.34, lerp(1.94, 1.76, u)];
-    camLook = [-0.74, 1.20, 0.12];
+    camPos = [-0.62, 1.34, lerp(2.22, 2.02, u)];
+    camLook = [-0.74, 1.16, 0.12];
     focus = Math.hypot(camPos[0] - (-0.74), camPos[2] - 0.12);
-    aper = 8.2;
+    aper = 7.6;
   } else {
-    // S19: SIGNATURE ECHO ENDING! Snappy punch-in echoing S01 onto Bima's triumphant smirk!
+    // S19: SIGNATURE ECHO ENDING! Snappy punch-in echoing S01 with clean headroom for MISI DI-UPGRADE pill!
     const u = eo(seg(t, 56.10, 56.42));
-    camPos = [-0.14, 1.36, lerp(2.26, 1.66, u)];
-    camLook = [-0.22, 1.22, 0.26];
-    focus = lerp(2.00, 1.40, u);
-    aper = 8.6;
+    camPos = [-0.14, 1.40, lerp(2.42, 1.98, u)];
+    camLook = [-0.22, 1.18, 0.26];
+    focus = lerp(2.16, 1.72, u);
+    aper = 8.4;
   }
 
   // Deterministic micro camera shake (zero Math.random!)

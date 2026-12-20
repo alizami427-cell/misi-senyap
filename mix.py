@@ -160,8 +160,10 @@ def sfx_lid_crash():
         h = clang_hit(dur_h, amp, p)
         idx = int(at * SR)
         out[idx:idx + len(h)] += h[:len(out) - idx]
-    # Hard fade out by 0.85s so Silent Beat #1 is dead clean!
-    fade = int(0.18 * SR)
+    # Hard fade out by 0.58s so Silent Beat #1 (32.35-32.98s) hits razor-clean!
+    d_cut = int(0.58 * SR)
+    out = out[:d_cut]
+    fade = int(0.10 * SR)
     out[-fade:] *= np.linspace(1.0, 0.0, fade)
     return sfx.norm(out)
 
@@ -307,11 +309,11 @@ def build_score(dur):
 
     # SILENT BEAT #1 (31.75s - 33.00s): ZERO MUSIC!
 
-    # Section C: Caught Tension (33.50s - 50.00s) — very sparse nervous pizzicato low tiptoe
+    # Section C: Caught Tension (33.50s - 50.00s) — very sparse quiet nervous pizzicato tiptoe
     nervous_times = [33.6, 36.2, 37.8, 39.6, 41.2, 42.8, 44.4, 46.0, 47.4, 48.8]
     nervous_notes = [50, 49, 50, 52, 50, 49, 50, 53, 52, 50]
     for nt, nn in zip(nervous_times, nervous_notes):
-        sfx.add(buf, synth_pizz(nn, 0.34, 0.50), nt, gain=0.34, pan=-0.08)
+        sfx.add(buf, synth_pizz(nn, 0.34, 0.44), nt, gain=0.26, pan=-0.08)
 
     # SILENT BEAT #2 (50.00s - 51.80s): ZERO MUSIC!
 
@@ -391,13 +393,13 @@ def build_foley(dur, events):
         elif kind == "fridge_creak":
             sfx.add(buf, sfx_fridge_creak(), t, gain=0.52 * g, pan=0.28)
         elif kind == "wrapper_tear":
-            sfx.add(buf, sfx_wrapper_tear(), t, gain=0.72 * g, pan=0.12)
+            sfx.add(buf, sfx_wrapper_tear(), t, gain=0.92 * g, pan=0.12)
         elif kind == "stove_ignite":
-            sfx.add(buf, sfx_stove_ignite(), t, gain=0.58 * g, pan=-0.05)
+            sfx.add(buf, sfx_stove_ignite(), t, gain=0.62 * g, pan=-0.05)
         elif kind == "lid_wobble":
-            sfx.add(buf, sfx_lid_wobble(), t, gain=0.42 * g, pan=0.20)
+            sfx.add(buf, sfx_lid_wobble(), t, gain=0.48 * g, pan=0.20)
         elif kind == "lid_crash":
-            sfx.add(buf, sfx_lid_crash(), t, gain=0.92 * g, pan=0.12)
+            sfx.add(buf, sfx_lid_crash(), t, gain=1.08 * g, pan=0.10)
         elif kind == "light_switch":
             sfx.add(buf, sfx_light_switch(), t, gain=0.82 * g, pan=-0.25)
         elif kind == "bass_thud":

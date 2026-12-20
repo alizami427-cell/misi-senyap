@@ -108,8 +108,8 @@ const compMatDef = {
       vec3 col = mix(sharp, blur, blend);
 
       // Dynamic midnight stealth -> bright cozy home kitchen grade
-      vec3 nightTint = vec3(0.88, 0.94, 1.07);
-      vec3 warmTint  = vec3(1.06, 1.01, 0.92);
+      vec3 nightTint = vec3(0.82, 0.90, 1.08);
+      vec3 warmTint  = vec3(1.07, 1.01, 0.90);
       col *= mix(warmTint, nightTint, nightMix);
 
       // Vignette tightens slightly during stealth, opens up when lights snap on
@@ -123,8 +123,8 @@ const compMatDef = {
       col = mix(vec3(l), col, sat);
       col = col * (1.0 + contrast) / (1.0 + contrast * col / (col + 0.6));
 
-      // Light-switch flash bloom
-      col += vec3(1.0, 0.97, 0.88) * flash * 0.55;
+      // Crisp warm light-switch bloom (never washes out characters)
+      col += vec3(1.0, 0.96, 0.84) * flash * 0.24;
 
       col = toSRGB(aces(col));
       gl_FragColor = vec4(col, 1.0);

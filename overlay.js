@@ -184,10 +184,10 @@ export function getGraphicTexts(t, W, H) {
     list.push({
       id: 'closing-badge',
       text: 'MISI DI-UPGRADE',
-      x0: Math.round(W * 0.25),
-      y0: Math.round(H * 0.064),
-      x1: Math.round(W * 0.75),
-      y1: Math.round(H * 0.104),
+      x0: Math.round(W * 0.27),
+      y0: Math.round(H * 0.040),
+      x1: Math.round(W * 0.73),
+      y1: Math.round(H * 0.076),
     });
   }
   // Brief comic onomatopoeia (not meant to be read slowly: pass: true)
@@ -219,11 +219,11 @@ export function drawOverlay(ctx, W, H, t, state, anchors) {
     } else if (item.type === 'shock_lines') {
       drawShockLines(ctx, anc.face.x, anc.face.y, age);
     } else if (item.type === 'kress') {
-      drawStarburstWord(ctx, W * 0.52, H * 0.42, 'KRESS!', age, '#fff6d8', '#f59e0b', 0.48);
+      drawStarburstWord(ctx, W * 0.28, H * 0.54, 'KRESS!', age, '#fff6d8', '#f59e0b', 0.48);
     } else if (item.type === 'prang') {
-      drawStarburstWord(ctx, W * 0.50, H * 0.30, 'PRANG!!', age, '#ffe366', '#ef4444', 0.54);
+      drawStarburstWord(ctx, W * 0.50, H * 0.19, 'PRANG!!', age, '#ffe366', '#ef4444', 0.54);
     } else if (item.type === 'cetek') {
-      drawStarburstWord(ctx, W * 0.50, H * 0.24, 'CETEK!', age, '#fffef2', '#f59e0b', 0.48);
+      drawStarburstWord(ctx, W * 0.50, H * 0.15, 'CETEK!', age, '#fffef2', '#f59e0b', 0.48);
     } else if (item.type === 'sparkles') {
       drawSparkles(ctx, anc.face.x, anc.face.y - 25 * s, t, age);
     }
@@ -263,9 +263,9 @@ export function drawOverlay(ctx, W, H, t, state, anchors) {
     const pop = back(seg(t, 56.20, 56.45), 1.6);
     ctx.save();
     const cx = W * 0.5;
-    const cy = H * 0.084;
-    const bw = W * 0.48;
-    const bh = H * 0.040;
+    const cy = H * 0.058;
+    const bw = W * 0.46;
+    const bh = H * 0.036;
     ctx.translate(cx, cy);
     ctx.scale(pop, pop);
     drawRoundRect(ctx, -bw / 2, -bh / 2, bw, bh, bh * 0.5);

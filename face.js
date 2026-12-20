@@ -39,25 +39,29 @@ export function createFaceRig(opts = {}) {
 
     ctx.clearRect(0, 0, 512, 512);
 
-    // Dread blue-slate forehead shadow for frozen shock/panic beats
+    // Soft feathered dread shadow on forehead for shock/panic beats (no hard rectangle seam)
     if (dread > 0.01) {
-      const grad = ctx.createLinearGradient(0, 0, 0, 270);
-      grad.addColorStop(0, `rgba(42, 62, 104, ${0.58 * dread})`);
-      grad.addColorStop(0.7, `rgba(54, 78, 122, ${0.28 * dread})`);
-      grad.addColorStop(1, 'rgba(54, 78, 122, 0)');
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, 512, 280);
+      ctx.save();
+      const rg = ctx.createRadialGradient(256, 75, 25, 256, 110, 215);
+      rg.addColorStop(0, `rgba(40, 58, 96, ${0.42 * dread})`);
+      rg.addColorStop(0.55, `rgba(48, 68, 108, ${0.22 * dread})`);
+      rg.addColorStop(1, 'rgba(48, 68, 108, 0)');
+      ctx.fillStyle = rg;
+      ctx.fillRect(24, 16, 464, 240);
 
-      // Vertical manga dread lines on forehead
-      ctx.strokeStyle = `rgba(35, 27, 20, ${0.42 * dread})`;
-      ctx.lineWidth = 4;
-      for (let x = 76; x <= 436; x += 26) {
-        const len = 70 + ((x * 17) % 55);
+      // Subtle vertical manga dread lines feathered cleanly inside forehead
+      ctx.strokeStyle = `rgba(35, 27, 20, ${0.32 * dread})`;
+      ctx.lineWidth = 3.5;
+      ctx.lineCap = 'round';
+      for (let x = 96; x <= 416; x += 28) {
+        const edgeFade = 1.0 - Math.abs(x - 256) / 195;
+        const len = (42 + ((x * 17) % 38)) * Math.max(0.3, edgeFade);
         ctx.beginPath();
-        ctx.moveTo(x, 12);
-        ctx.lineTo(x, 12 + len);
+        ctx.moveTo(x, 38);
+        ctx.lineTo(x, 38 + len);
         ctx.stroke();
       }
+      ctx.restore();
     }
 
     // Cheek blush (guilty, warm smile, happy relief, pout)

@@ -505,14 +505,14 @@ export function buildKitchen(scene) {
       lerp(0.28, 0.52, lightsOn),
       lerp(0.24, 0.40, lightsOn)
     );
-    hemiLight.intensity = lerp(0.88, 1.45, lightsOn);
+    hemiLight.intensity = lerp(0.72, 1.50, lightsOn);
 
     keyLight.color.setRGB(
-      lerp(0.72, 1.00, lightsOn),
-      lerp(0.82, 0.94, lightsOn),
-      lerp(0.98, 0.82, lightsOn)
+      lerp(0.68, 1.00, lightsOn),
+      lerp(0.80, 0.94, lightsOn),
+      lerp(0.98, 0.80, lightsOn)
     );
-    keyLight.intensity = lerp(1.38, 2.05, lightsOn);
+    keyLight.intensity = lerp(1.18, 2.10, lightsOn);
 
     rimLight.color.setRGB(
       lerp(0.60, 1.00, lightsOn),

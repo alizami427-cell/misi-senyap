@@ -1,0 +1,7 @@
+out/
+stills/
+*.mp4
+poster.jpg
+events.json
+__pycache__/
+.lemo-opuscar/

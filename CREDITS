@@ -1,0 +1,13 @@
+# CREDITS — Misi Senyap: Masak Tengah Malam
+
+## Original Assets
+- **Story, characters (Bima, Nadi, Ibu), 3D kitchen set, 2D face rigs, and animation**: Original code written for this film.
+- **Voice dialogue recording (`audio/voice_raw.wav`)**: Supplied by the user.
+- **Musical score (116 BPM sneak pizzicato & marimba) & procedural kitchen foley (`mix.py`)**: Procedurally synthesized in Python using numpy/scipy.
+
+## Third-Party Open-Source Software & Fonts
+- **Three.js (r170)**: https://threejs.org — MIT License.
+- **Fredoka (Weights 500, 600, 700)** — Copyright 2016 The Fredoka Project Authors (https://github.com/hafontia/Fredoka-One) — SIL Open Font License 1.1 (OFL), bundled in Lemo-Opuscar `core/fonts/`.
+- **Lilita One (Regular)** — Copyright (c) 2011 Juan Montoreano — SIL Open Font License 1.1 (OFL), bundled in Lemo-Opuscar `core/fonts/`.
+- **Lemo-Opuscar production pipeline tools** (`core/lib.js`, `core/render/`, `core/audio/sfx.py`): https://github.com/lemomo-ai/lemo-opuscar — MIT / open-source pipeline tools.
+- **FFmpeg** (audio/video mastering and muxing): https://ffmpeg.org — GPL/LGPL.
